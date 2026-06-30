@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GS Gestion Stock</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- SIDEBAR (PANNEAU GAUCHE) -->
+        <aside class="sidebar" id="sidebar-panel">
+            <!-- Sidebar Header -->
+            <header class="sidebar-header">
+                <div class="profile-info">
+                    <div class="avatar admin-avatar">📊</div>
+                    <div class="user-details">
+                        <h3>GS Gestion Stock</h3>
+                        <span class="status-indicator">En ligne</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button id="theme-toggle" class="icon-btn" title="Changer de thème">🌓</button>
+                    <button id="add-item-btn" class="icon-btn highlight-btn" title="Nouveau">+ Nouveau</button>
+                </div>
+            </header>
+
+            <!-- Navigation Tabs (Produits, Clients, Mouvements) -->
+            <nav class="sidebar-tabs">
+                <button class="tab-btn active" id="tab-products">
+                    <span>📦 Produits</span>
+                </button>
+                <button class="tab-btn" id="tab-clients">
+                    <span>👥 Abonnés</span>
+                </button>
+                <button class="tab-btn" id="tab-dashboard">
+                    <span>📊 Statuts</span>
+                </button>
+            </nav>
+
+            <!-- Search Area -->
+            <div class="search-container">
+                <div class="search-bar">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="search-input" placeholder="Rechercher...">
+                </div>
+            </div>
+
+            <!-- Scrollable Items List -->
+            <div class="items-list" id="items-list-container">
+                <!-- Dynamically loaded via JavaScript -->
+            </div>
+        </aside>
+
+        <!-- CHAT WINDOW (PANNEAU CENTRAL/DROIT) -->
+        <main class="chat-window" id="chat-window-panel">
+            <!-- Welcome screen (shown by default) -->
+            <div class="welcome-screen" id="welcome-screen">
+                <div class="welcome-content">
+                    <div class="welcome-logo">📱</div>
+                    <h1>GS Gestion Stock</h1>
+                    <p>Sélectionnez un produit ou un abonné pour commencer à gérer vos opérations.</p>
+                    <p class="welcome-subtext">💡 Astuce : Taper des commandes comme <code class="command-tag">+10</code> ou <code class="command-tag">-5</code> directement dans le chat pour ajuster les stocks rapidement !</p>
+                    <div class="welcome-divider"></div>
+                    <span class="welcome-secure">🔒 Données stockées localement dans votre navigateur</span>
+                </div>
+            </div>
+
+            <!-- Chat Active Area (Hidden by default, shown when item selected) -->
+            <div class="chat-active-container hidden" id="chat-active-container">
+                <!-- Chat Header -->
+                <header class="chat-header">
+                    <div class="back-btn-container">
+                        <button id="back-btn" class="icon-btn" title="Retour">⬅️</button>
+                    </div>
+                    <div class="chat-item-info" id="chat-header-info">
+                        <div class="avatar" id="chat-avatar">📦</div>
+                        <div class="chat-meta">
+                            <h3 id="chat-title">Nom de l'élément</h3>
+                            <span id="chat-subtitle">Détails de l'élément</span>
+                        </div>
+                    </div>
+                    <div class="chat-header-actions">
+                        <button id="toggle-calc-btn" class="icon-btn" title="Calculatrice intégrée">🧮</button>
+                        <button id="toggle-details-btn" class="icon-btn" title="Informations complémentaires">ℹ️</button><br> <br> <br>
+                    
+                        <button id="delete-item-btn" class="icon-btn danger-hover" title="Supprimer">🗑️</button>
+                    </div>
+                </header>
+
+                <!-- Chat Messages Stream -->
+                <div class="chat-messages-container" id="chat-messages-container">
+                    <!-- Dynamic message bubbles -->
+                </div>
+
+                <!-- Chat Footer / Input -->
+                <footer class="chat-footer">
+                    <!-- Attachment Menu Button -->
+                    <div class="attachment-wrapper">
+                        <button id="attachment-btn" class="icon-btn" title="Actions rapides">📎</button>
+                        <!-- Attachment Popup Menu -->
+                        <div class="attachment-menu hidden" id="attachment-menu">
+                            <div id="attachment-actions-products" class="attachment-actions">
+                                <button class="attach-item" id="attach-stock-in">
+                                    <span class="attach-icon bg-green">📥</span>
+                                    <span class="attach-text">Entrée Stock (+)</span>
+                                </button>
+                                <button class="attach-item" id="attach-stock-out">
+                                    <span class="attach-icon bg-red">📤</span>
+                                    <span class="attach-text">Sortie Stock (-)</span>
+                                </button>
+                                <button class="attach-item" id="attach-edit-product">
+                                    <span class="attach-icon bg-blue">✏️</span>
+                                    <span class="attach-text">Modifier Infos</span>
+                                </button>
+                            </div>
+                            <div id="attachment-actions-clients" class="attachment-actions hidden">
+                                <button class="attach-item" id="attach-pay-1">
+                                    <span class="attach-icon bg-green">💳</span>
+                                    <span class="attach-text">Abonnement +1 Mois (5 000 F)</span>
+                                </button>
+                                <button class="attach-item" id="attach-pay-2">
+                                    <span class="attach-icon bg-blue">💳</span>
+                                    <span class="attach-text">Abonnement +2 Mois (10 000 F)</span>
+                                </button>
+                                <button class="attach-item" id="attach-pay-custom">
+                                    <span class="attach-icon bg-purple">💳</span>
+                                    <span class="attach-text">Paiement Personnalisé</span>
+                                </button>
+                                <button class="attach-item" id="attach-edit-client">
+                                    <span class="attach-icon bg-blue">✏️</span>
+                                    <span class="attach-text">Modifier Infos</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Text Input -->
+                    <div class="chat-input-container">
+                        <input type="text" id="chat-text-input" placeholder="Tapez un message...">
+                    </div>
+
+                    <!-- Send Button -->
+                    <button id="chat-send-btn" class="send-btn" title="Envoyer">
+                        <span id="send-btn-icon">✔️</span>
+                    </button>
+                </footer>
+            </div>
+        </main>
+
+        <!-- DRAWER DROIT: DETAILS & CALCULATRICE -->
+        <aside class="right-drawer hidden" id="right-drawer">
+            <!-- Header -->
+            <header class="drawer-header">
+                <button id="close-drawer-btn" class="icon-btn">❌</button>
+                <h3 id="drawer-title">Titre du volet</h3>
+            </header>
+
+            <!-- Content Container -->
+            <div class="drawer-content">
+                <!-- Panel 1: Contact/Product Details -->
+                <div class="drawer-panel hidden" id="drawer-panel-details">
+                    <div class="detail-profile-card">
+                        <div class="detail-avatar" id="detail-avatar">📦</div>
+                        <h2 id="detail-name">Nom du Produit</h2>
+                        <span class="detail-badge" id="detail-badge">Catégorie</span>
+                    </div>
+
+                    <!-- Dynamic Details Form/List -->
+                    <div class="detail-section" id="detail-section-info">
+                        <!-- Dynamic details based on selection -->
+                    </div>
+                </div>
+
+                <!-- Panel 2: Calculator -->
+                <div class="drawer-panel hidden" id="drawer-panel-calculator">
+                    <div class="calculator-container">
+                        <!-- Calc screen -->
+                        <div class="calculator-screen">
+                            <div class="calc-history" id="calc-history"></div>
+                            <div class="calc-display" id="calc-display">0</div>
+                        </div>
+                        <!-- Calc keys -->
+                        <div class="calculator-keys">
+                            <button class="calc-key op-key" data-action="clear">C</button>
+                            <button class="calc-key op-key" data-action="backspace">⌫</button>
+                            <button class="calc-key op-key" data-action="op" data-val="%">%</button>
+                            <button class="calc-key op-key" data-action="op" data-val="/">÷</button>
+
+                            <button class="calc-key num-key" data-val="7">7</button>
+                            <button class="calc-key num-key" data-val="8">8</button>
+                            <button class="calc-key num-key" data-val="9">9</button>
+                            <button class="calc-key op-key" data-action="op" data-val="*">×</button>
+
+                            <button class="calc-key num-key" data-val="4">4</button>
+                            <button class="calc-key num-key" data-val="5">5</button>
+                            <button class="calc-key num-key" data-val="6">6</button>
+                            <button class="calc-key op-key" data-action="op" data-val="-">-</button>
+
+                            <button class="calc-key num-key" data-val="1">1</button>
+                            <button class="calc-key num-key" data-val="2">2</button>
+                            <button class="calc-key num-key" data-val="3">3</button>
+                            <button class="calc-key op-key" data-action="op" data-val="+">+</button>
+
+                            <button class="calc-key num-key double-width" data-val="0">0</button>
+                            <button class="calc-key num-key" data-val=".">.</button>
+                            <button class="calc-key op-key eq-key" data-action="calculate">=</button>
+                        </div>
+                        <button class="calc-action-btn" id="calc-inject-btn">📥 Injecter le résultat dans le chat</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- MODAL: AJOUT/MODIFICATION PRODUIT -->
+    <div class="modal-backdrop hidden" id="modal-product">
+        <div class="modal">
+            <header class="modal-header">
+                <h3 id="modal-product-title">Nouveau Produit</h3>
+                <button class="icon-btn close-modal-btn" data-modal="modal-product">❌</button>
+            </header>
+            <form id="product-form" class="modal-form">
+                <input type="hidden" id="product-edit-id">
+                
+                <div class="product-photo-upload-container">
+                    <div class="photo-preview" id="photo-preview-box">📦</div>
+                    <button type="button" id="product-camera-trigger" class="photo-camera-btn" title="Prendre une photo">📷</button>
+                    <input type="file" id="product-image-file" accept="image/*" capture="environment" class="hidden">
+                    <input type="hidden" id="product-image-base64">
+                </div>
+
+                <div class="form-group">
+                    <label for="product-name">Nom du Produit *</label>
+                    <input type="text" id="product-name" required placeholder="Ex: Sac de Riz 25kg">
+                </div>
+                
+                <div class="form-group">
+                    <label for="product-category">Catégorie *</label>
+                    <input type="text" id="product-category" required placeholder="Ex: Alimentation, Boissons...">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="product-stock">QUANTITE *</label>
+                        <input type="number" id="product-stock" required min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="product-price">Prix (FCFA) *</label>
+                        <input type="number" id="product-price" required min="0" value="5000">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="product-alert">Alerte Stock Bas</label>
+                        <input type="number" id="product-alert" min="0" value="5">
+                    </div>
+                    <div class="form-group">
+                        <label for="product-location">📍 Stockage Etagère*</label>
+                        <input type="text" id="product-location" required placeholder="Etagère 1, Étagère 2">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="product-description">Description / Notes</label>
+                    <textarea id="product-description" rows="2" placeholder="Informations complémentaires..."></textarea>
+                </div>
+
+                <footer class="modal-footer">
+                    <button type="button" class="btn btn-secondary close-modal-btn" data-modal="modal-product">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </footer>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: AJOUT/MODIFICATION CLIENT/ABONNE -->
+    <div class="modal-backdrop hidden" id="modal-client">
+        <div class="modal">
+            <header class="modal-header">
+                <h3 id="modal-client-title">Nouvel Abonné</h3>
+                <button class="icon-btn close-modal-btn" data-modal="modal-client">❌</button>
+            </header>
+            <form id="client-form" class="modal-form">
+                <input type="hidden" id="client-edit-id">
+                
+                <div class="form-group">
+                    <label for="client-name">Nom du Client *</label>
+                    <input type="text" id="client-name" required placeholder="Ex: Jean Dupont">
+                </div>
+
+                <div class="form-group">
+                    <label for="client-phone">Téléphone</label>
+                    <input type="tel" id="client-phone" placeholder="Ex: +225 07000000">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="client-sub-months">Durée Initiale (Mois)</label>
+                        <select id="client-sub-months">
+                            <option value="0">Aucun (Expiré)</option>
+                            <option value="1" selected>1 Mois - 5 000 FCFA</option>
+                            <option value="2">2 Mois - 10 000 FCFA</option>
+                            <option value="6">6 Mois - 30 000 FCFA</option>
+                            <option value="12">12 Mois - 50 000 FCFA</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="client-start-date">Date de Début</label>
+                        <input type="date" id="client-start-date">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="client-notes">Notes / Observations</label>
+                    <textarea id="client-notes" rows="2" placeholder="Notes sur le client ou l'abonnement..."></textarea>
+                </div>
+
+                <footer class="modal-footer">
+                    <button type="button" class="btn btn-secondary close-modal-btn" data-modal="modal-client">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </footer>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: PAIEMENT PERSONNALISÉ -->
+    <div class="modal-backdrop hidden" id="modal-custom-payment">
+        <div class="modal modal-small">
+            <header class="modal-header">
+                <h3>Paiement d'Abonnement</h3>
+                <button class="icon-btn close-modal-btn" data-modal="modal-custom-payment">❌</button>
+            </header>
+            <form id="payment-form" class="modal-form">
+                <div class="form-group">
+                    <label for="payment-amount">Montant Reçu (FCFA)</label>
+                    <input type="number" id="payment-amount" required min="1" step="500" value="5000">
+                    <span class="field-hint">Note : 5 000 FCFA = 1 Mois, 10 000 FCFA = 2 Mois, etc.</span>
+                </div>
+                <div class="form-group">
+                    <label for="payment-notes">Note ou Commentaire</label>
+                    <input type="text" id="payment-notes" placeholder="Optionnel (ex: Reçu Orange Money)">
+                </div>
+                <footer class="modal-footer">
+                    <button type="button" class="btn btn-secondary close-modal-btn" data-modal="modal-custom-payment">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Valider le paiement</button>
+                </footer>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
